@@ -35,6 +35,12 @@ const createUser = async (payload) => {
   return userObj;
 };
 
+const getAllUsers = async () => {
+  const users = await User.find().sort({ createdAt: -1 });
+  return users;
+};
+
 export default {
   createUser,
+  getAllUsers,
 };
