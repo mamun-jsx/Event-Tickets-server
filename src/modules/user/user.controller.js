@@ -35,8 +35,42 @@ const getAllUsers = async (req, res, next) => {
     next(error);
   }
 };
+// ======================================================================
+// get a single user via ID
+// =======================================================================
+
+const getUserById = async (req, res, next) => {
+  try {
+    const user = await userService.getUserById(req.params.id);
+
+    res.status(200).json({
+      success: true,
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+// ======================================================================
+// get single user via email
+// =======================================================================
+
+const getUserByEmail = async (req, res, next) => {
+  try {
+    const user = await userService.getUserByEmail(req.params.email);
+
+    res.status(200).json({
+      success: true,
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 export default {
   createUser,
   getAllUsers,
+  getUserById,
+  getUserByEmail,
 };

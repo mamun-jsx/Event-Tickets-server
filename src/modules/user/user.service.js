@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import User from "../../models/User.js";
 
@@ -40,7 +41,37 @@ const getAllUsers = async () => {
   return users;
 };
 
+const getUserById = async (id) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    const error = new Error("Invalid user ID");
+    error.status = 400;
+    throw error;
+  }
+
+  const user = await User.findById(id);
+  if (!user) {
+    const error = new Error("User not found");
+    error.status = 404;
+    throw error;
+  }
+
+  return user;
+};
+
+const getUserByEmail = async (email) => {
+  const user = await User.findOne({ email: email.toLowerCase() });
+  if (!user) {
+    const error = new Error("User not found");
+    error.status = 404;
+    throw error;
+  }
+
+  return user;
+};
+
 export default {
   createUser,
   getAllUsers,
+  getUserById,
+  getUserByEmail,
 };
