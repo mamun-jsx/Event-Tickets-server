@@ -3,7 +3,8 @@ import eventController from "./event.controller.js";
 
 const router = express.Router();
 
-// Create a new event (middleware will be added later)
+// Get all events (search, filter, sort, pagination) & create a new event
+router.get("/", eventController.getAllEvents);
 router.post("/", eventController.createEvent);
 
 export default router;

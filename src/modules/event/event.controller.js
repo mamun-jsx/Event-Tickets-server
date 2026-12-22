@@ -1,7 +1,6 @@
 import eventService from "./event.service.js";
 
 // Handle POST /events request
-//! ================ create a single event===============
 const createEvent = async (req, res, next) => {
   try {
     const event = await eventService.createEvent(req.body);
@@ -19,6 +18,23 @@ const createEvent = async (req, res, next) => {
   }
 };
 
+// Handle GET /events request
+const getAllEvents = async (req, res, next) => {
+  try {
+    const { events, pagination } = await eventService.getAllEvents(req.query);
+
+    res.status(200).json({
+      success: true,
+      count: events.length,
+      pagination,
+      data: events,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   createEvent,
+  getAllEvents,
 };
