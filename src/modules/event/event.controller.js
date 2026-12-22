@@ -34,7 +34,22 @@ const getAllEvents = async (req, res, next) => {
   }
 };
 
+// Handle GET /events/:id request (event details)
+const getEventById = async (req, res, next) => {
+  try {
+    const event = await eventService.getEventById(req.params.id);
+
+    res.status(200).json({
+      success: true,
+      data: event,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   createEvent,
   getAllEvents,
+  getEventById,
 };

@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Event from "../../models/Event.js";
 
 // Create a new event in MongoDB
@@ -82,7 +83,29 @@ const getAllEvents = async (query = {}) => {
   };
 };
 
+// Get single event details by ID
+const getEventById = async (id) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    const error = new Error("Invalid event ID");
+    error.status = 400;
+    throw error;
+  }
+
+  const event = await Event.findById(id).populate(
+    "organizer",
+    "fullName email"
+  );
+  if (!event) {
+    const error = new Error("Event not found");
+    error.status = 404;
+    throw error;
+  }
+
+  return event;
+};
+
 export default {
   createEvent,
   getAllEvents,
+  getEventById,
 };
