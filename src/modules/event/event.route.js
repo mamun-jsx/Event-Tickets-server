@@ -34,4 +34,12 @@ router.patch(
   eventController.updateEvent
 );
 
+// Protected route: delete an event (only event owner or admin)
+router.delete(
+  "/:id",
+  isLogin,
+  checkRole("organizer", "admin"),
+  eventController.deleteEvent
+);
+
 export default router;

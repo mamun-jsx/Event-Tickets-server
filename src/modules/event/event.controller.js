@@ -93,10 +93,29 @@ const updateEvent = async (req, res, next) => {
   }
 };
 
+// Handle DELETE /events/:id (delete event with ownership check)
+const deleteEvent = async (req, res, next) => {
+  try {
+    const deletedEvent = await eventService.deleteEvent(
+      req.params.id,
+      req.user
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: deletedEvent,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   createEvent,
   getAllEvents,
   getEventById,
   getMyEvents,
   updateEvent,
+  deleteEvent,
 };

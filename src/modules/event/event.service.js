@@ -194,10 +194,38 @@ const updateEvent = async (eventId, payload, currentUser) => {
   return updatedEvent;
 };
 
+// Delete an event by ID (only the event owner or an admin can delete)
+const deleteEvent = async (eventId, currentUser) => {
+  if (!mongoose.Types.ObjectId.isValid(eventId)) {
+    const error = new Error("Invalid event ID");
+    error.status = 400;
+    throw error;
+  }
+
+  const event = await Event.findById(eventId);
+  if (!event) {
+    const error = new Error("Event not found");
+    error.status = 404;
+    throw error;
+  }
+
+  // Ownership check: only the organizer who created this event (or an admin) can delete it
+  const isOwner = event.organizer.toString() === currentUser._id.toString();
+  if (!isOwner && currentUser.role !== "admin") {
+    const error = new Error("Forbidden: You can only delete your own events");
+    error.status = 403;
+    throw error;
+  }
+
+  await Event.findByIdAndDelete(eventId);
+  return event;
+};
+
 export default {
   createEvent,
   getAllEvents,
   getEventById,
   getEventsByOrganizer,
   updateEvent,
+  deleteEvent,
 };
