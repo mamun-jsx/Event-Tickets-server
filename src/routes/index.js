@@ -1,6 +1,7 @@
 import express from 'express';
 import healthRoutes from '../modules/health/health.route.js';
 import userRoutes from '../modules/user/user.route.js';
+import authRoutes from '../modules/auth/auth.route.js';
 
 const router = express.Router();
 
@@ -13,5 +14,6 @@ router.get('/', (req, res) => {
 
 router.use('/health', healthRoutes);
 router.use('/users', userRoutes);
+router.use('/auth', authRoutes);
 
 export default router;
