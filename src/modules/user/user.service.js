@@ -13,8 +13,8 @@ const createUser = async (payload) => {
   let hashedPassword = payload.password; // take password from the request
   if (payload.password) {
     // Validation for password
-    if (payload.password.length < 8) {
-      const error = new Error("Password must be at least 8 characters");
+    if (payload.password.length < 6) {
+      const error = new Error("Password must be at least 6 characters");
       error.status = 400;
       throw error;
     }
