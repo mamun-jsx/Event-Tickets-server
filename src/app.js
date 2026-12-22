@@ -6,7 +6,10 @@ import errorHandler from './middlewares/errorHandler.js';
 
 const app = express();
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:3000')
+const allowedOrigins = (
+  process.env.CLIENT_URL ||
+  'http://localhost:3000,https://event-tickets-client-six.vercel.app'
+)
   .split(',')
   .map((origin) => origin.trim());
 
