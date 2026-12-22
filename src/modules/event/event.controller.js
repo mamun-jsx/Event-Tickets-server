@@ -3,7 +3,10 @@ import eventService from "./event.service.js";
 // Handle POST /events request
 const createEvent = async (req, res, next) => {
   try {
-    const event = await eventService.createEvent(req.body);
+    const event = await eventService.createEvent({
+      ...req.body,
+      organizer: req.user._id,
+    });
 
     res.status(201).json({
       success: true,

@@ -4,10 +4,10 @@ import { isLogin, checkRole } from "../../middlewares/auth.js";
 
 const router = express.Router();
 
-// Get all events (public, with search/filter/sort/pagination)
+// Public routes: browse all events and view event details
 router.get("/", eventController.getAllEvents);
 
-// Get only the currently logged-in organizer's events (must be before "/:id")
+// Protected route: get only the currently logged-in organizer's events (must be before "/:id")
 router.get(
   "/my-events",
   isLogin,
@@ -15,13 +15,18 @@ router.get(
   eventController.getMyEvents
 );
 
-// Get single event details by ID (public)
+// Public route: get single event details by ID
 router.get("/:id", eventController.getEventById);
 
-// Create a new event
-router.post("/", eventController.createEvent);
+// Protected route: only organizers or admins can create events
+router.post(
+  "/",
+  isLogin,
+  checkRole("organizer", "admin"),
+  eventController.createEvent
+);
 
-// Update an event (only event owner or admin)
+// Protected route: update an event (only event owner or admin)
 router.patch(
   "/:id",
   isLogin,

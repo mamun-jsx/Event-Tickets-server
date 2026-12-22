@@ -69,9 +69,64 @@ const getUserByEmail = async (email) => {
   return user;
 };
 
+// Update a user's role (Admin action)
+const updateUserRole = async (id, role) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    const error = new Error("Invalid user ID");
+    error.status = 400;
+    throw error;
+  }
+
+  const allowedRoles = ["attendee", "organizer", "admin"];
+  if (!allowedRoles.includes(role)) {
+    const error = new Error("Invalid role");
+    error.status = 400;
+    throw error;
+  }
+
+  const user = await User.findByIdAndUpdate(
+    id,
+    { role },
+    { new: true, runValidators: true }
+  );
+
+  if (!user) {
+    const error = new Error("User not found");
+    error.status = 404;
+    throw error;
+  }
+
+  return user;
+};
+
+// Block or unblock a user (Admin action)
+const toggleUserBlock = async (id, isBlocked) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    const error = new Error("Invalid user ID");
+    error.status = 400;
+    throw error;
+  }
+
+  const user = await User.findByIdAndUpdate(
+    id,
+    { isBlocked: Boolean(isBlocked) },
+    { new: true }
+  );
+
+  if (!user) {
+    const error = new Error("User not found");
+    error.status = 404;
+    throw error;
+  }
+
+  return user;
+};
+
 export default {
   createUser,
   getAllUsers,
   getUserById,
   getUserByEmail,
+  updateUserRole,
+  toggleUserBlock,
 };

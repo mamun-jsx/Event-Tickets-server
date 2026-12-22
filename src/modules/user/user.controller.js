@@ -68,9 +68,42 @@ const getUserByEmail = async (req, res, next) => {
   }
 };
 
+const updateUserRole = async (req, res, next) => {
+  try {
+    const user = await userService.updateUserRole(req.params.id, req.body.role);
+
+    res.status(200).json({
+      success: true,
+      message: "User role updated successfully",
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const toggleUserBlock = async (req, res, next) => {
+  try {
+    const user = await userService.toggleUserBlock(
+      req.params.id,
+      req.body.isBlocked
+    );
+
+    res.status(200).json({
+      success: true,
+      message: `User ${user.isBlocked ? "blocked" : "unblocked"} successfully`,
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   createUser,
   getAllUsers,
   getUserById,
   getUserByEmail,
+  updateUserRole,
+  toggleUserBlock,
 };
