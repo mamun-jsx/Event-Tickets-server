@@ -29,6 +29,7 @@
    JWT_SECRET=your_super_secret_jwt_key
    JWT_EXPIRES_IN=7d
    STRIPE_SECRET_KEY=sk_test_your_stripe_secret_key
+   GOOGLE_CLIENT_ID=your_google_oauth_client_id
    ```
 
 4. **Start the development server:**
@@ -43,7 +44,7 @@
 
 - **Runtime & Framework:** Node.js (ESM) + Express.js v5
 - **Database & ODM:** MongoDB Atlas + Mongoose
-- **Authentication & Security:** JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, `cors`
+- **Authentication & Security:** JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, `google-auth-library`, `cors`
 - **Payments:** Stripe Checkout (`stripe` SDK — Sandbox / Test Mode)
 - **Deployment:** Vercel Serverless (`vercel.json`)
 
@@ -71,7 +72,7 @@ event-tickets-server/
     ├── routes/
     │   └── index.js                  # Central API router
     └── modules/
-        ├── auth/                     # Login & Logout (JWT + httpOnly cookie)
+        ├── auth/                     # Login, Google OAuth & Logout (JWT + httpOnly cookie)
         │   ├── auth.controller.js
         │   ├── auth.route.js
         │   └── auth.service.js
