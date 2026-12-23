@@ -81,7 +81,16 @@ const createCheckoutSession = async ({
     const stripe = getStripeClient();
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      allowed_payment_method_types: ["card"], // Show only Card payment method
       customer_email: userEmail, // Pre-fill the logged-in user's email in Stripe Checkout
+      adaptive_pricing: {
+        enabled: false, // Force USD only (disable automatic BDT currency conversion)
+      },
+      custom_text: {
+        submit: {
+          message: "Sandbox Test Card: 4242 4242 4242 4242 | Exp: 12/28 | CVC: 123",
+        },
+      },
       line_items: [
         {
           price_data: {
@@ -121,6 +130,86 @@ const createCheckoutSession = async ({
   }
 };
 
+// Function 2: Verify Stripe payment on the server and atomically deduct available seats
+const verifyPaymentAndConfirm = async ({ sessionId, userId }) => {
+  if (!sessionId) {
+    const error = new Error("Stripe session ID is required");
+    error.status = 400;
+    throw error;
+  }
+
+  // 1. Find booking by stripeSessionId
+  const booking = await Booking.findOne({ stripeSessionId: sessionId }).populate(
+    "event"
+  );
+  if (!booking) {
+    const error = new Error("Booking not found for this payment session");
+    error.status = 404;
+    throw error;
+  }
+
+  // 2. Ownership check: only the user who created the booking can verify it
+  if (booking.user.toString() !== userId.toString()) {
+    const error = new Error("Forbidden: You cannot verify this booking");
+    error.status = 403;
+    throw error;
+  }
+
+  // 3. Idempotency check: if already confirmed, return without deducting seats again
+  if (
+    booking.paymentStatus === "paid" &&
+    booking.bookingStatus === "confirmed"
+  ) {
+    return booking;
+  }
+
+  // 4. Verify actual payment status directly with Stripe API
+  const stripe = getStripeClient();
+  const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+  if (session.payment_status !== "paid") {
+    const error = new Error("Payment has not been completed yet");
+    error.status = 400;
+    throw error;
+  }
+
+  // 5. Atomically deduct availableSeats only if enough seats remain (prevents overbooking)
+  const updatedEvent = await Event.findOneAndUpdate(
+    {
+      _id: booking.event._id,
+      availableSeats: { $gte: booking.quantity },
+    },
+    {
+      $inc: { availableSeats: -booking.quantity },
+    },
+    { new: true }
+  );
+
+  if (!updatedEvent) {
+    const error = new Error("Not enough seats available to confirm booking");
+    error.status = 400;
+    throw error;
+  }
+
+  // 6. Mark booking as paid and confirmed
+  booking.paymentStatus = "paid";
+  booking.bookingStatus = "confirmed";
+  await booking.save();
+
+  await booking.populate("event");
+  return booking;
+};
+
+// Function 3: Get all bookings for the logged-in Attendee (with full event details)
+const getMyBookings = async (userId) => {
+  const bookings = await Booking.find({ user: userId })
+    .populate("event")
+    .sort({ createdAt: -1 });
+  return bookings;
+};
+
 export default {
   createCheckoutSession,
+  verifyPaymentAndConfirm,
+  getMyBookings,
 };
