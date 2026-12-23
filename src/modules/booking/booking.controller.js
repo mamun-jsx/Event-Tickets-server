@@ -5,9 +5,10 @@ const createCheckoutSession = async (req, res, next) => {
   try {
     const { eventId, quantity } = req.body;
 
-    // Pass logged-in user's ID (from isLogin middleware) and request origin
+    // Pass logged-in user's ID & email (from isLogin middleware) and request origin
     const result = await bookingService.createCheckoutSession({
       userId: req.user._id,
+      userEmail: req.user.email,
       eventId,
       quantity,
       clientOrigin: req.headers.origin,
