@@ -254,9 +254,44 @@ const cancelBooking = async (bookingId, currentUser) => {
   return booking;
 };
 
+// Function 5: Get all bookings & payments for Admin (with filter & pagination)
+const getAllBookings = async (query = {}) => {
+  const { paymentStatus, page = 1, limit = 10 } = query;
+
+  const filter = {};
+  if (paymentStatus) {
+    filter.paymentStatus = paymentStatus;
+  }
+
+  const pageNumber = Math.max(1, Number(page) || 1);
+  const limitNumber = Math.max(1, Number(limit) || 10);
+  const skip = (pageNumber - 1) * limitNumber;
+
+  const [bookings, total] = await Promise.all([
+    Booking.find(filter)
+      .populate("user", "fullName email phone")
+      .populate("event", "title date location price")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNumber),
+    Booking.countDocuments(filter),
+  ]);
+
+  return {
+    bookings,
+    pagination: {
+      total,
+      page: pageNumber,
+      limit: limitNumber,
+      totalPages: Math.ceil(total / limitNumber),
+    },
+  };
+};
+
 export default {
   createCheckoutSession,
   verifyPaymentAndConfirm,
   getMyBookings,
   cancelBooking,
+  getAllBookings,
 };

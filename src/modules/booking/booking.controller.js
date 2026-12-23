@@ -76,9 +76,28 @@ const cancelBooking = async (req, res, next) => {
   }
 };
 
+// Handle GET /bookings (Admin views all bookings & payments)
+const getAllBookings = async (req, res, next) => {
+  try {
+    const { bookings, pagination } = await bookingService.getAllBookings(
+      req.query
+    );
+
+    res.status(200).json({
+      success: true,
+      count: bookings.length,
+      pagination,
+      data: bookings,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   createCheckoutSession,
   verifyPaymentAndConfirm,
   getMyBookings,
   cancelBooking,
+  getAllBookings,
 };
