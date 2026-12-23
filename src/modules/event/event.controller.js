@@ -7,7 +7,7 @@ const createEvent = async (req, res, next) => {
       ...req.body,
       organizer: req.user._id,
     });
-
+    
     res.status(201).json({
       success: true,
       message: "Event created successfully",
