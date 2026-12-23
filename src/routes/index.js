@@ -4,6 +4,7 @@ import userRoutes from '../modules/user/user.route.js';
 import authRoutes from '../modules/auth/auth.route.js';
 import eventRoutes from '../modules/event/event.route.js';
 import bookingRoutes from '../modules/booking/booking.route.js';
+import dashboardRoutes from '../modules/dashboard/dashboard.route.js';
 
 const router = express.Router();
 
@@ -19,5 +20,6 @@ router.use('/users', userRoutes);
 router.use('/auth', authRoutes);
 router.use('/events', eventRoutes);
 router.use('/bookings', bookingRoutes);
+router.use('/dashboard', dashboardRoutes);
 
 export default router;
