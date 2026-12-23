@@ -58,8 +58,27 @@ const getMyBookings = async (req, res, next) => {
   }
 };
 
+// Handle PATCH /bookings/:id/cancel
+const cancelBooking = async (req, res, next) => {
+  try {
+    const booking = await bookingService.cancelBooking(
+      req.params.id,
+      req.user
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Booking cancelled successfully",
+      data: booking,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   createCheckoutSession,
   verifyPaymentAndConfirm,
   getMyBookings,
+  cancelBooking,
 };

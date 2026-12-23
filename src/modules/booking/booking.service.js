@@ -93,7 +93,7 @@ const createCheckoutSession = async ({
       },
       line_items: [
         {
-          price_data: {
+          price_data: { 
             currency: "usd",
             product_data: {
               name: event.title,
@@ -208,8 +208,55 @@ const getMyBookings = async (userId) => {
   return bookings;
 };
 
+// Function 4: Cancel a booking (ownership check + restore availableSeats)
+const cancelBooking = async (bookingId, currentUser) => {
+  if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+    const error = new Error("Invalid booking ID");
+    error.status = 400;
+    throw error;
+  }
+
+  const booking = await Booking.findById(bookingId);
+  if (!booking) {
+    const error = new Error("Booking not found");
+    error.status = 404;
+    throw error;
+  }
+
+  // Ownership check: only the booking owner (or an admin) can cancel it
+  const isOwner = booking.user.toString() === currentUser._id.toString();
+  if (!isOwner && currentUser.role !== "admin") {
+    const error = new Error("Forbidden: You can only cancel your own bookings");
+    error.status = 403;
+    throw error;
+  }
+
+  if (booking.bookingStatus === "cancelled") {
+    const error = new Error("Booking is already cancelled");
+    error.status = 400;
+    throw error;
+  }
+
+  // Restore seats to the event only if the booking had already deducted them (confirmed)
+  if (booking.bookingStatus === "confirmed") {
+    await Event.findByIdAndUpdate(booking.event, {
+      $inc: { availableSeats: booking.quantity },
+    });
+  }
+
+  booking.bookingStatus = "cancelled";
+  if (booking.paymentStatus === "paid") {
+    booking.paymentStatus = "refunded";
+  }
+  await booking.save();
+
+  await booking.populate("event");
+  return booking;
+};
+
 export default {
   createCheckoutSession,
   verifyPaymentAndConfirm,
   getMyBookings,
+  cancelBooking,
 };

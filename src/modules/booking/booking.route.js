@@ -17,4 +17,7 @@ router.post(
 // Function 3: Get all bookings for the logged-in Attendee
 router.get("/my-bookings", isLogin, bookingController.getMyBookings);
 
+// Function 4: Cancel a booking (ownership check + restore availableSeats)
+router.patch("/:id/cancel", isLogin, bookingController.cancelBooking);
+
 export default router;
