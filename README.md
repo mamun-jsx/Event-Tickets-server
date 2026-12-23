@@ -1,9 +1,10 @@
 # TickPluse — Event Tickets Server (Backend)
 
-**TickPluse Server** is the RESTful API backend for the TickPluse event ticket booking platform. It handles JWT authentication, role-based access control (`attendee`, `organizer`, `admin`), event CRUD with server-side search/filter/sort/pagination, Stripe Checkout payment verification, and atomic seat management in MongoDB.
+**TickPluse Server** is the RESTful API backend for the TickPluse event ticket booking platform. It handles JWT authentication, Google OAuth verification, role-based access control (`attendee`, `organizer`, `admin`), event CRUD with server-side search/filter/sort/pagination, Stripe Checkout payment verification, and atomic seat management in MongoDB.
 
-- **Live Server:** https://event-tickets-server.vercel.app
-- **Live Client:** https://event-tickets-client-six.vercel.app
+- **Live Backend API URL:** https://event-tickets-server.vercel.app
+- **Live Frontend URL:** https://event-tickets-client-six.vercel.app
+- **Backend Repository:** https://github.com/mamun-jsx/Event-Tickets-server
 - **Frontend Repository:** https://github.com/mamun-jsx/Event-Tickets-Client
 
 ---
